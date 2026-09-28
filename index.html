@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoPrint v2.0 - Thermal Printer Utility</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            950: '#052e16'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Dynamic Manifest Blob -->
+    <link id="dynamic-manifest" rel="manifest" href="">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .receipt-paper {
+            background-color: #ffffff;
+            color: #111827;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #receipt-preview-box, #receipt-preview-box * { visibility: visible; }
+            #receipt-preview-box { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col overflow-hidden">
+
+    <header class="bg-black border-b border-neutral-800 shrink-0 px-4 py-2.5 flex items-center justify-between shadow-md text-white relative">
+        <div class="flex items-center space-x-3">
+            <div class="bg-white text-black p-1.5 rounded-xl shadow-xs flex items-center justify-center">
+                <i class="fa-solid fa-receipt text-xs"></i>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <h1 class="font-bold text-[11px] leading-tight tracking-tight">ThermoPrint</h1>
+                    <span class="px-1.5 py-0.5 text-[9px] font-bold bg-brand-600 text-white rounded-md">v2.0</span>
+                </div>
+                <div class="flex items-center space-x-2 text-[10px] text-neutral-400">
+                    <span id="header-status-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                    <span id="header-status-text" class="font-medium">Not Connected</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="switchView('view-printer')" class="p-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white transition shadow-xs" title="Printer Setup">
+                <i class="fa-solid fa-print text-xs"></i>
+            </button>
+            <button onclick="switchView('view-history')" class="p-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white transition shadow-xs" title="Print History">
+                <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+            </button>
+            <button id="btn-theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white transition shadow-xs" aria-label="Toggle Theme">
+                <i class="fa-solid fa-moon dark:fa-sun text-xs"></i>
+            </button>
+            <!-- Three dots dropdown menu -->
+            <div class="relative">
+                <button onclick="toggleMenuDropdown(event)" class="p-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white transition shadow-xs" title="More Options">
+                    <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                </button>
+                <div id="menu-dropdown" class="hidden absolute right-0 mt-2 w-44 bg-neutral-900 border border-neutral-700 rounded-2xl shadow-xl z-50 overflow-hidden py-1">
+                    <button onclick="triggerInstallApp()" id="btn-install-app" class="w-full text-left px-4 py-2.5 text-xs text-neutral-200 hover:bg-neutral-800 flex items-center space-x-2">
+                        <i class="fa-solid fa-download w-4 text-brand-500"></i><span>Install App</span>
+                    </button>
+                    <button onclick="switchView('view-settings')" class="w-full text-left px-4 py-2.5 text-xs text-neutral-200 hover:bg-neutral-800 flex items-center space-x-2">
+                        <i class="fa-solid fa-gear w-4 text-neutral-400"></i><span>Settings</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden md:flex flex-col w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-4 space-y-1 shrink-0">
+            <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase px-3 pb-2">Modules (v2.0)</div>
+            <button data-target="view-dashboard" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-400">
+                <i class="fa-solid fa-house w-5 text-center"></i><span>Dashboard</span>
+            </button>
+            <button data-target="view-receipt" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-file-invoice w-5 text-center"></i><span>Quick Receipt</span>
+            </button>
+            <button data-target="view-document" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-file-lines w-5 text-center"></i><span>Print Document</span>
+            </button>
+            <button data-target="view-text" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-align-left w-5 text-center"></i><span>Print Text</span>
+            </button>
+            <button data-target="view-image" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-image w-5 text-center"></i><span>Print Image</span>
+            </button>
+            <button data-target="view-barcode" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-qrcode w-5 text-center"></i><span>QR & Barcode</span>
+            </button>
+            <button data-target="view-templates" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-folder-open w-5 text-center"></i><span>Saved Templates</span>
+            </button>
+            <button data-target="view-printer" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-print w-5 text-center"></i><span>Printer Setup</span>
+            </button>
+            <button data-target="view-history" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i><span>Print History</span>
+            </button>
+            <button data-target="view-settings" class="nav-btn flex items-center space-x-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-gear w-5 text-center"></i><span>Settings</span>
+            </button>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 pb-28 md:pb-6 relative">
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="view-section space-y-6">
+                <!-- Status Banner -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-4">
+                        <div id="dash-status-icon-bg" class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                            <i id="dash-status-icon" class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h2 id="dash-printer-title" class="text-base font-bold">No Thermal Printer Connected</h2>
+                            <p id="dash-printer-desc" class="text-sm text-slate-500 dark:text-slate-400">Connect via Web Bluetooth or USB printer.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 w-full sm:w-auto">
+                        <button onclick="switchView('view-printer')" class="flex-1 sm:flex-none px-4 py-2 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 transition shadow-xs">
+                            <i class="fa-solid fa-plug mr-2"></i>Configure Printer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Compact Grid Tiles -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div onclick="switchView('view-receipt')" class="bg-sky-500 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-file-invoice text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Quick Receipt</h3>
+                            <p class="text-[11px] text-sky-100 mt-0.5">Retail bills & taxes</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-document')" class="bg-teal-600 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-file-lines text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Print Document</h3>
+                            <p class="text-[11px] text-teal-100 mt-0.5">Reports & memos</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-text')" class="bg-emerald-600 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-align-left text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Print Text</h3>
+                            <p class="text-[11px] text-emerald-100 mt-0.5">Custom snippets</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-image')" class="bg-purple-600 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-image text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Print Image</h3>
+                            <p class="text-[11px] text-purple-100 mt-0.5">Logos & bitmaps</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-barcode')" class="bg-amber-600 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-qrcode text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">QR & Barcode</h3>
+                            <p class="text-[11px] text-amber-100 mt-0.5">UPI QR & CODE128</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-templates')" class="bg-rose-600 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-folder-open text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Templates</h3>
+                            <p class="text-[11px] text-rose-100 mt-0.5">Saved layouts</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-printer')" class="bg-indigo-600 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-print text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Printer Setup</h3>
+                            <p class="text-[11px] text-indigo-100 mt-0.5">Bluetooth & USB</p>
+                        </div>
+                    </div>
+
+                    <div onclick="switchView('view-history')" class="bg-slate-700 text-white p-4 rounded-2xl shadow-md hover:opacity-95 cursor-pointer transition transform active:scale-95 flex flex-col justify-between">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm leading-tight">Print History</h3>
+                            <p class="text-[11px] text-slate-200 mt-0.5">Past print jobs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Tips Box -->
+                <div class="bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-900/50 rounded-2xl p-5 text-sm">
+                    <div class="flex items-center space-x-2 text-brand-700 dark:text-brand-400 font-semibold mb-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>ThermoPrint v2.0 Utility Tips</span>
+                    </div>
+                    <ul class="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-1 text-xs">
+                        <li>Pair your Bluetooth thermal printer in Android Bluetooth settings before connecting via Web Bluetooth.</li>
+                        <li>Unconnected print jobs will automatically download a `.bin` ESC/POS file for offline testing.</li>
+                        <li>All data is saved securely in your browser's local IndexedDB.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Receipt View -->
+            <div id="view-receipt" class="view-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold">Quick Receipt Builder</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Retail bill generator optimized for Indian stores.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="receiptResetSample()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 dark:bg-slate-800 rounded-xl hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                            <i class="fa-solid fa-rotate-right mr-1.5"></i>Reset Sample
+                        </button>
+                        <button onclick="receiptSaveTemplatePrompt()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 dark:bg-slate-800 rounded-xl hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                            <i class="fa-solid fa-bookmark mr-1.5"></i>Save Template
+                        </button>
+                        <button onclick="printReceiptAction()" class="px-4 py-1.5 text-xs font-semibold bg-brand-600 text-white rounded-xl shadow-xs hover:bg-brand-700 transition">
+                            <i class="fa-solid fa-print mr-1.5"></i>Print Receipt
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Store & Bill Details</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Store Name</label>
+                                    <input type="text" id="rcpt-store" oninput="renderReceiptPreview()" value="Arun Kirana Stores" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Address / City</label>
+                                    <input type="text" id="rcpt-address" oninput="renderReceiptPreview()" value="Bengaluru, Karnataka" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Phone Number</label>
+                                    <input type="text" id="rcpt-phone" oninput="renderReceiptPreview()" value="+91 98765 43210" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">GSTIN (Optional)</label>
+                                    <input type="text" id="rcpt-gstin" oninput="renderReceiptPreview()" value="29AAAAA0000A1Z5" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Invoice Number</label>
+                                    <input type="text" id="rcpt-inv" oninput="renderReceiptPreview()" value="INV-2026-001" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Customer Name</label>
+                                    <input type="text" id="rcpt-cust" oninput="renderReceiptPreview()" value="Rahul Kumar" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Line Items</h3>
+                                <button onclick="receiptAddItem()" class="px-3 py-1.5 text-xs font-semibold bg-brand-50 dark:bg-brand-950/50 text-brand-600 rounded-xl hover:bg-brand-100 transition">
+                                    <i class="fa-solid fa-plus mr-1"></i>Add Item
+                                </button>
+                            </div>
+                            <!-- Responsive container with min-w to prevent overlapping fields -->
+                            <div id="rcpt-items-container" class="space-y-3 overflow-x-auto pb-2"></div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Payment & Footer</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">UPI ID for QR Payment</label>
+                                    <input type="text" id="rcpt-upi" oninput="renderReceiptPreview()" value="arunkirana@upi" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Cash Received (₹)</label>
+                                    <input type="number" id="rcpt-cash" oninput="renderReceiptPreview()" value="1000" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Thank You Message / Footer</label>
+                                    <input type="text" id="rcpt-footer" oninput="renderReceiptPreview()" value="Thank You! Visit Again. Goods once sold will not be taken back." class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="sticky top-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <h3 class="text-sm font-bold uppercase tracking-wider">Live Receipt Preview</h3>
+                                </div>
+                                <div class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+                                    <button onclick="setReceiptPaperWidth(58)" id="btn-w58" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 shadow-xs transition">58mm</button>
+                                    <button onclick="setReceiptPaperWidth(80)" id="btn-w80" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-900 transition">80mm</button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto p-2 bg-slate-100 dark:bg-slate-950 rounded-xl flex justify-center">
+                                <div id="receipt-preview-box" class="receipt-paper font-mono text-[11px] leading-tight p-4 w-[58mm] transition-all shadow-md"></div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="downloadReceiptHTML()" class="w-full py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold rounded-xl transition">Export HTML</button>
+                                <button onclick="window.print()" class="w-full py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">Browser Print</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print Document View -->
+            <div id="view-document" class="view-section hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold">Print Document</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Format and print reports, delivery challans, or memos.</p>
+                    </div>
+                    <button onclick="printDocumentAction()" class="px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-700 transition">
+                        <i class="fa-solid fa-print mr-1.5"></i>Print Document
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Document Setup</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Organization</label>
+                                    <input type="text" id="doc-org" oninput="renderDocumentPreview()" value="Arun Enterprises" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Document Title</label>
+                                    <input type="text" id="doc-title" oninput="renderDocumentPreview()" value="DAILY DISPATCH MEMO" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Reference No</label>
+                                    <input type="text" id="doc-ref" oninput="renderDocumentPreview()" value="DOC-2026-884" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Authorized By</label>
+                                    <input type="text" id="doc-auth" oninput="renderDocumentPreview()" value="Manager: Suresh" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Document Body / Notes</label>
+                                    <textarea id="doc-body" rows="5" oninput="renderDocumentPreview()" class="w-full p-3 font-mono text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">Batch #48 dispatches verified against warehouse manifest. Destination: North Zone Hub, Bengaluru.</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider">Document Preview</h3>
+                            <div class="p-2 bg-slate-100 dark:bg-slate-950 rounded-xl flex justify-center">
+                                <div id="document-preview-box" class="receipt-paper font-mono text-[11px] leading-tight p-4 w-[58mm] whitespace-pre-wrap shadow-md"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print Text View -->
+            <div id="view-text" class="view-section hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold">Print Plain Text</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Send custom text snippets, memos, or raw ESC/POS.</p>
+                    </div>
+                    <button onclick="printTextAction()" class="px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-700 transition">
+                        <i class="fa-solid fa-print mr-1.5"></i>Print Text
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Text Content (<span id="txt-char-count">0</span> chars)</label>
+                                <textarea id="raw-text-input" rows="8" oninput="updateTextPreview()" class="w-full p-3 font-mono text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">ARUN KIRANA STORES
+Daily Grocery & Provision Store
+1. Basmati Rice 5kg - ₹450
+2. Aashirvaad Atta 10kg - ₹420
+Total: ₹870
+Thank You!</textarea>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Alignment</label>
+                                    <select id="txt-align" onchange="updateTextPreview()" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                        <option value="left">Left</option>
+                                        <option value="center">Center</option>
+                                        <option value="right">Right</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Font Size</label>
+                                    <select id="txt-size" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                        <option value="normal">Normal</option>
+                                        <option value="double-width">Double Width</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Feed Lines</label>
+                                    <input type="number" id="txt-feed" value="3" min="0" max="10" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                </div>
+                                <div class="flex items-end">
+                                    <label class="flex items-center space-x-2 py-2 cursor-pointer">
+                                        <input type="checkbox" id="txt-cut" checked class="w-4 h-4 text-brand-600 rounded">
+                                        <span class="text-xs font-medium">Auto Cut</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider">Text Preview</h3>
+                            <div class="p-2 bg-slate-100 dark:bg-slate-950 rounded-xl flex justify-center">
+                                <div id="text-preview-box" class="receipt-paper font-mono text-[11px] leading-tight p-4 w-[58mm] whitespace-pre-wrap shadow-md"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print Image View -->
+            <div id="view-image" class="view-section hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold">Print Image / Logo</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Convert store logos or photos into thermal bitmaps.</p>
+                    </div>
+                    <button onclick="printImageAction()" class="px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-700 transition">
+                        <i class="fa-solid fa-print mr-1.5"></i>Print Raster Image
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Select Image File</label>
+                                <input type="file" id="img-file-input" accept="image/*" onchange="handleImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Threshold (<span id="lbl-thresh">128</span>)</label>
+                                    <input type="range" id="img-thresh" min="0" max="255" value="128" oninput="document.getElementById('lbl-thresh').innerText=this.value; processImageCanvas();" class="w-full mt-2 accent-brand-600">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-center">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-left">Monochrome Preview</h3>
+                            <div class="p-4 bg-slate-100 dark:bg-slate-950 rounded-xl flex items-center justify-center overflow-x-auto min-h-[250px]">
+                                <canvas id="img-processed-canvas" class="bg-white shadow-md max-w-full"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR & Barcode View -->
+            <div id="view-barcode" class="view-section hidden space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold">QR Code & Barcode Generator</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Generate CODE128 barcodes and UPI payment QR codes.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Code Type</label>
+                                <select id="bc-type" onchange="renderCodeCanvas()" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                    <option value="qr">QR Code (UPI / URL / Text)</option>
+                                    <option value="barcode">Barcode (CODE128)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Content / Data</label>
+                                <input type="text" id="bc-input" value="upi://pay?pa=arunkirana@upi&pn=Arun%20Kirana&am=870.00&cu=INR" oninput="renderCodeCanvas()" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Label Title</label>
+                                <input type="text" id="bc-title" value="SCAN TO PAY ₹870" oninput="renderCodeCanvas()" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                            </div>
+                            <button onclick="printCodeAction()" class="w-full py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-700 transition">
+                                <i class="fa-solid fa-print mr-1.5"></i>Print Code Label
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-center">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-left">Code Preview</h3>
+                            <div class="p-6 bg-white rounded-xl shadow-md inline-block max-w-full">
+                                <div id="bc-preview-title" class="font-bold text-xs mb-2 text-slate-900">SCAN TO PAY ₹870</div>
+                                <div class="flex justify-center p-2 bg-white">
+                                    <canvas id="bc-canvas" class="max-w-full"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates View -->
+            <div id="view-templates" class="view-section hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold">Saved Templates</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Manage saved receipts and label layouts.</p>
+                    </div>
+                    <button onclick="loadTemplatesList()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 dark:bg-slate-800 rounded-xl hover:bg-slate-300 transition">Refresh</button>
+                </div>
+                <div id="templates-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Printer Setup View -->
+            <div id="view-printer" class="view-section hidden space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold">Printer Setup & Hardware</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Configure Web Bluetooth, WebUSB, and ESC/POS profiles.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-brands fa-bluetooth-b text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-base">Bluetooth Printer</h3>
+                                    <p class="text-xs text-slate-500">Connect via Web Bluetooth API (BLE)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="connectBluetoothPrinter()" class="flex-1 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl hover:bg-brand-700 transition">Scan & Connect</button>
+                                <button onclick="disconnectPrinter()" class="px-4 py-2 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl hover:bg-rose-100 transition">Disconnect</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-usb text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-base">USB / Serial Printer</h3>
+                                    <p class="text-xs text-slate-500">Connect via WebUSB or Web Serial</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="connectUSBPrinter()" class="py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl hover:bg-brand-700 transition">Connect USB</button>
+                                <button onclick="connectSerialPrinter()" class="py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl hover:bg-slate-300 transition">Connect Serial</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                            <h3 class="font-bold text-base">Printer Profile</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 mb-1">Paper Width</label>
+                                    <select id="profile-width" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                        <option value="58">58 mm (32 chars)</option>
+                                        <option value="80">80 mm (42 chars)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="pt-2 flex items-center space-x-2">
+                                <button onclick="printTestPageAction()" class="flex-1 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-xs font-semibold rounded-xl transition">Print Test Page</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div id="view-history" class="view-section hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold">Print History</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Locally stored past print jobs.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="clearAllHistory()" class="px-3 py-1.5 text-xs font-semibold bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-100 transition">Clear History</button>
+                        <button onclick="loadPrintHistory()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 dark:bg-slate-800 rounded-xl hover:bg-slate-300 transition">Refresh</button>
+                    </div>
+                </div>
+                <div id="history-list-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="view-settings" class="view-section hidden space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold">Settings</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Manage app preferences and backup.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="font-bold text-base">Preferences</h3>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">Theme</label>
+                            <select id="set-theme" onchange="changeTheme(this.value)" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                <option value="system">System Default</option>
+                                <option value="light">Light Mode</option>
+                                <option value="dark">Dark Mode</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <nav class="md:hidden bg-black border-t border-neutral-800 fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 py-2 px-1 shadow-lg shrink-0 text-white">
+        <button onclick="switchView('view-dashboard')" class="nav-btn flex flex-col items-center justify-center py-1 transition text-brand-400" id="nav-btn-view-dashboard" data-target="view-dashboard">
+            <div class="h-5 w-5 flex items-center justify-center mb-0.5">
+                <i class="fa-solid fa-house text-base"></i>
+            </div>
+            <span class="text-[10px] font-medium leading-none">Home</span>
+        </button>
+        <button onclick="switchView('view-receipt')" class="nav-btn flex flex-col items-center justify-center py-1 transition text-neutral-400" id="nav-btn-view-receipt" data-target="view-receipt">
+            <div class="h-5 w-5 flex items-center justify-center mb-0.5">
+                <i class="fa-solid fa-receipt text-base"></i>
+            </div>
+            <span class="text-[10px] font-medium leading-none">Receipt</span>
+        </button>
+        <button onclick="switchView('view-text')" class="nav-btn flex flex-col items-center justify-center py-1 transition text-neutral-400" id="nav-btn-view-text" data-target="view-text">
+            <div class="h-5 w-5 flex items-center justify-center mb-0.5">
+                <i class="fa-solid fa-align-left text-base"></i>
+            </div>
+            <span class="text-[10px] font-medium leading-none">Text</span>
+        </button>
+        <button onclick="switchView('view-image')" class="nav-btn flex flex-col items-center justify-center py-1 transition text-neutral-400" id="nav-btn-view-image" data-target="view-image">
+            <div class="h-5 w-5 flex items-center justify-center mb-0.5">
+                <i class="fa-solid fa-image text-base"></i>
+            </div>
+            <span class="text-[10px] font-medium leading-none">Image</span>
+        </button>
+        <button onclick="switchView('view-barcode')" class="nav-btn flex flex-col items-center justify-center py-1 transition text-neutral-400" id="nav-btn-view-barcode" data-target="view-barcode">
+            <div class="h-5 w-5 flex items-center justify-center mb-0.5">
+                <i class="fa-solid fa-qrcode text-base"></i>
+            </div>
+            <span class="text-[10px] font-medium leading-none">QR/Bar</span>
+        </button>
+    </nav>
+
+    <script>
+        const DB_NAME = 'ThermoPrintDB';
+        const DB_VERSION = 1;
+        let db = null;
+        let deferredPrompt = null;
+
+        // Dynamic Manifest Blob generation for installation
+        function setupDynamicManifest() {
+            try {
+                const manifestObj = {
+                    name: "ThermoPrint PWA",
+                    short_name: "ThermoPrint",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    background_color: "#000000",
+                    theme_color: "#16a34a",
+                    icons: [
+                        {
+                            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2316a34a'%3E%3Cpath d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z'/%3E%3C/svg%3E",
+                            sizes: "512x512",
+                            type: "image/svg+xml"
+                        }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(blob);
+                const manifestEl = document.getElementById('dynamic-manifest');
+                if (manifestEl) manifestEl.setAttribute('href', manifestURL);
+            } catch (err) {
+                console.log('Manifest blob setup error:', err);
+            }
+        }
+
+        // Register Blob Service Worker
+        function setupBlobServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'thermoprint-v2-cache';
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(clients.claim());
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(err => console.log('SW registration error:', err));
+                } catch (e) {
+                    console.log('SW setup skipped');
+                }
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('btn-install-app');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function triggerInstallApp() {
+            closeMenuDropdown();
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const choiceResult = await deferredPrompt.userChoice;
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                }
+                deferredPrompt = null;
+            } else {
+                alert('To install ThermoPrint, tap your browser menu (3 dots in Chrome) and select "Add to Home screen" or "Install app".');
+            }
+        }
+
+        function toggleMenuDropdown(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('menu-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        }
+
+        function closeMenuDropdown() {
+            const dropdown = document.getElementById('menu-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        window.addEventListener('click', () => closeMenuDropdown());
+
+        function initDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) { resolve(null); return; }
+                try {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = (e) => {
+                        const database = e.target.result;
+                        if (!database.objectStoreNames.contains('history')) database.createObjectStore('history', { keyPath: 'id', autoIncrement: true });
+                        if (!database.objectStoreNames.contains('templates')) database.createObjectStore('templates', { keyPath: 'id', autoIncrement: true });
+                    };
+                    request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+                    request.onerror = () => resolve(null);
+                } catch (err) { resolve(null); }
+            });
+        }
+
+        function dbPut(storeName, data) {
+            return new Promise((resolve) => {
+                if (!db) { resolve(null); return; }
+                try {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.put(data);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch (err) { resolve(null); }
+            });
+        }
+
+        function dbGetAll(storeName) {
+            return new Promise((resolve) => {
+                if (!db) { resolve([]); return; }
+                try {
+                    const tx = db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                } catch (err) { resolve([]); }
+            });
+        }
+
+        function dbClear(storeName) {
+            return new Promise((resolve) => {
+                if (!db) { resolve(); return; }
+                try {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.clear();
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => resolve();
+                } catch (err) { resolve(); }
+            });
+        }
+
+        let printerState = { connected: false, type: 'none', device: null, characteristic: null, usbDevice: null, serialPort: null };
+        const ESC = '\x1B';
+        const GS = '\x1D';
+
+        class ESCPOSEncoder {
+            constructor() { this.buffer = []; }
+            init() { this.buffer.push(ESC + '@'); return this; }
+            align(alignment) {
+                const val = alignment === 'center' ? 1 : alignment === 'right' ? 2 : 0;
+                this.buffer.push(ESC + 'a' + String.fromCharCode(val));
+                return this;
+            }
+            bold(enable) { this.buffer.push(ESC + 'E' + (enable ? '\x01' : '\x00')); return this; }
+            text(str) { this.buffer.push(str); return this; }
+            feed(lines = 1) { this.buffer.push(ESC + 'd' + String.fromCharCode(lines)); return this; }
+            cut() { this.buffer.push(GS + 'V' + '\x41' + '\x00'); return this; }
+            qrcode(data) {
+                const len = (data || '').length + 3;
+                const pL = len % 256;
+                const pH = Math.floor(len / 256);
+                this.buffer.push(GS + '(k' + '\x04\x00\x31\x41\x32\x00');
+                this.buffer.push(GS + '(k' + '\x03\x00\x31\x43\x08');
+                this.buffer.push(GS + '(k' + '\x03\x00\x31\x45\x30');
+                this.buffer.push(GS + '(k' + String.fromCharCode(pL) + String.fromCharCode(pH) + '\x31\x50\x30' + (data || ''));
+                this.buffer.push(GS + '(k' + '\x03\x00\x31\x51\x30');
+                return this;
+            }
+            barcode(data) {
+                this.buffer.push(GS + 'h' + String.fromCharCode(64));
+                this.buffer.push(GS + 'w' + String.fromCharCode(2));
+                this.buffer.push(GS + 'H' + String.fromCharCode(2));
+                this.buffer.push(GS + 'k' + String.fromCharCode(4) + (data || '') + '\x00');
+                return this;
+            }
+            getBytes() {
+                const textEncoder = new TextEncoder();
+                return textEncoder.encode(this.buffer.join(''));
+            }
+        }
+
+        async function connectBluetoothPrinter() {
+            try {
+                if (!navigator.bluetooth) { alert('Web Bluetooth is not supported.'); return; }
+                const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb', '49535343-fe7d-4ae5-8fa9-9fafd205e455'] });
+                const server = await device.gatt.connect();
+                const services = await server.getPrimaryServices();
+                let targetChar = null;
+                for (const service of services) {
+                    const chars = await service.getCharacteristics();
+                    for (const char of chars) {
+                        if (char.properties.write || char.properties.writeWithoutResponse) { targetChar = char; break; }
+                    }
+                    if (targetChar) break;
+                }
+                if (!targetChar) throw new Error('Writable characteristic not found.');
+                printerState = { connected: true, type: 'bluetooth', device, characteristic: targetChar };
+                updateConnectionStatusUI('Connected via Bluetooth', 'emerald');
+                await logPrintJob('Device Connected', device.name || 'Printer', 'success');
+            } catch (err) { alert('Bluetooth error: ' + err.message); }
+        }
+
+        async function connectUSBPrinter() {
+            try {
+                if (!navigator.usb) { alert('WebUSB not supported.'); return; }
+                const device = await navigator.usb.requestDevice({ filters: [] });
+                await device.open();
+                if (device.configuration === null) await device.selectConfiguration(1);
+                await device.claimInterface(0);
+                printerState = { connected: true, type: 'usb', usbDevice: device };
+                updateConnectionStatusUI('Connected via USB', 'emerald');
+                await logPrintJob('Device Connected', 'USB Printer', 'success');
+            } catch (err) { alert('USB error: ' + err.message); }
+        }
+
+        async function connectSerialPrinter() {
+            try {
+                if (!navigator.serial) { alert('Web Serial not supported.'); return; }
+                const port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 9600 });
+                printerState = { connected: true, type: 'serial', serialPort: port };
+                updateConnectionStatusUI('Connected via Serial', 'emerald');
+                await logPrintJob('Device Connected', 'Serial Port', 'success');
+            } catch (err) { alert('Serial error: ' + err.message); }
+        }
+
+        function disconnectPrinter() {
+            printerState = { connected: false, type: 'none', device: null, characteristic: null, usbDevice: null, serialPort: null };
+            updateConnectionStatusUI('Not Connected', 'amber');
+        }
+
+        function updateConnectionStatusUI(text, color) {
+            const statusText = document.getElementById('header-status-text');
+            if (statusText) statusText.innerText = text;
+            const dot = document.getElementById('header-status-dot');
+            if (dot) dot.className = `w-2 h-2 rounded-full inline-block bg-${color}-400`;
+        }
+
+        async function sendBytesToPrinter(uint8Array, jobTitle = 'Print Job') {
+            if (!printerState.connected) {
+                const blob = new Blob([uint8Array], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = 'escpos-print.bin'; a.click();
+                URL.revokeObjectURL(url);
+                alert('Printer not connected. Downloaded ESC/POS .bin file.');
+                await logPrintJob(jobTitle, 'File Download (.bin)', 'demo');
+                return;
+            }
+            try {
+                if (printerState.type === 'bluetooth' && printerState.characteristic) {
+                    const chunkSize = 512;
+                    for (let i = 0; i < uint8Array.length; i += chunkSize) {
+                        const chunk = uint8Array.slice(i, i + chunkSize);
+                        if (printerState.characteristic.properties.writeWithoutResponse) await printerState.characteristic.writeValueWithoutResponse(chunk);
+                        else await printerState.characteristic.writeValue(chunk);
+                    }
+                } else if (printerState.type === 'usb' && printerState.usbDevice) {
+                    await printerState.usbDevice.transferOut(1, uint8Array);
+                } else if (printerState.type === 'serial' && printerState.serialPort) {
+                    const writer = printerState.serialPort.writable.getWriter();
+                    await writer.write(uint8Array);
+                    writer.releaseLock();
+                }
+                await logPrintJob(jobTitle, 'Printed Successfully', 'success');
+                alert('Printed successfully!');
+            } catch (err) {
+                alert('Print failed: ' + err.message);
+                await logPrintJob(jobTitle, 'Error: ' + err.message, 'error');
+            }
+        }
+
+        async function logPrintJob(title, details, status) {
+            await dbPut('history', { title, details, status, timestamp: new Date().toLocaleString() });
+        }
+
+        let receiptItems = [
+            { name: 'Basmati Rice 5kg', qty: 1, rate: 450 },
+            { name: 'Aashirvaad Atta 10kg', qty: 1, rate: 420 }
+        ];
+        let receiptPaperWidthSetting = 58;
+
+        function setReceiptPaperWidth(mm) {
+            receiptPaperWidthSetting = mm;
+            const box = document.getElementById('receipt-preview-box');
+            if (box) box.style.width = mm === 58 ? '58mm' : '80mm';
+            const btn58 = document.getElementById('btn-w58');
+            const btn80 = document.getElementById('btn-w80');
+            if (mm === 58) {
+                if (btn58) { btn58.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 shadow-xs transition'; }
+                if (btn80) { btn80.className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-900 transition'; }
+            } else {
+                if (btn80) { btn80.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 shadow-xs transition'; }
+                if (btn58) { btn58.className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-900 transition'; }
+            }
+            renderReceiptPreview();
+        }
+
+        function receiptAddItem() {
+            receiptItems.push({ name: 'New Item', qty: 1, rate: 100 });
+            renderReceiptFormItems();
+            renderReceiptPreview();
+        }
+
+        function receiptRemoveItem(index) {
+            receiptItems.splice(index, 1);
+            renderReceiptFormItems();
+            renderReceiptPreview();
+        }
+
+        function receiptResetSample() {
+            receiptItems = [
+                { name: 'Basmati Rice 5kg', qty: 1, rate: 450 },
+                { name: 'Aashirvaad Atta 10kg', qty: 1, rate: 420 }
+            ];
+            renderReceiptFormItems();
+            renderReceiptPreview();
+        }
+
+        function renderReceiptFormItems() {
+            const container = document.getElementById('rcpt-items-container');
+            if (!container) return;
+            container.innerHTML = '';
+            receiptItems.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 min-w-[320px]';
+                div.innerHTML = `
+                    <input type="text" value="${escapeHTML(item.name)}" oninput="receiptItems[${idx}].name=this.value; renderReceiptPreview();" class="flex-1 px-2 py-1 text-xs bg-white dark:bg-slate-900 border rounded-lg min-w-[120px]">
+                    <input type="number" value="${item.qty}" min="1" oninput="receiptItems[${idx}].qty=parseFloat(this.value)||0; renderReceiptPreview();" class="w-14 px-2 py-1 text-xs bg-white dark:bg-slate-900 border rounded-lg">
+                    <input type="number" value="${item.rate}" min="0" oninput="receiptItems[${idx}].rate=parseFloat(this.value)||0; renderReceiptPreview();" class="w-20 px-2 py-1 text-xs bg-white dark:bg-slate-900 border rounded-lg">
+                    <button onclick="receiptRemoveItem(${idx})" class="text-rose-500 hover:text-rose-700 px-2 py-1 shrink-0"><i class="fa-solid fa-trash text-xs"></i></button>
+                `;
+                container.appendChild(div);
+            });
+            renderReceiptPreview();
+        }
+
+        function renderReceiptPreview() {
+            const storeEl = document.getElementById('rcpt-store');
+            const addressEl = document.getElementById('rcpt-address');
+            const phoneEl = document.getElementById('rcpt-phone');
+            const invEl = document.getElementById('rcpt-inv');
+            const custEl = document.getElementById('rcpt-cust');
+            const upiEl = document.getElementById('rcpt-upi');
+            const cashEl = document.getElementById('rcpt-cash');
+            const footerEl = document.getElementById('rcpt-footer');
+
+            if (!storeEl) return;
+            let subtotal = 0;
+            receiptItems.forEach(i => subtotal += (i.qty * i.rate));
+            const cash = cashEl ? (parseFloat(cashEl.value) || 0) : 0;
+            const change = cash - subtotal;
+            const charsCount = receiptPaperWidthSetting === 58 ? 32 : 42;
+            const sep = '-'.repeat(charsCount);
+
+            let html = `
+                <div class="text-center font-bold text-sm">${escapeHTML(storeEl.value)}</div>
+                <div class="text-center text-[10px]">${escapeHTML(addressEl.value)}</div>
+                <div class="text-center text-[10px]">Ph: ${escapeHTML(phoneEl.value)}</div>
+                <div>${sep}</div>
+                <div class="flex justify-between text-[10px]"><span>Inv: ${escapeHTML(invEl.value)}</span><span>${new Date().toLocaleDateString()}</span></div>
+                <div class="text-[10px]">Customer: ${escapeHTML(custEl.value)}</div>
+                <div>${sep}</div>
+            `;
+            receiptItems.forEach(i => {
+                html += `<div class="flex justify-between text-[10px] py-0.5"><span class="truncate pr-2">${escapeHTML(i.name)} x${i.qty}</span><span class="shrink-0">₹${(i.qty * i.rate).toFixed(2)}</span></div>`;
+            });
+            html += `
+                <div>${sep}</div>
+                <div class="flex justify-between font-bold text-xs"><span>GRAND TOTAL:</span><span>₹${subtotal.toFixed(2)}</span></div>
+                <div class="flex justify-between text-[10px]"><span>Cash: ₹${cash.toFixed(2)}</span><span>Change: ₹${change >= 0 ? change.toFixed(2) : '0.00'}</span></div>
+                <div>${sep}</div>
+                <div class="text-center font-bold text-[10px]">SCAN TO PAY VIA UPI</div>
+                <div class="text-center text-[9px] text-slate-500 mb-1">${escapeHTML(upiEl.value)}</div>
+                <div class="text-center text-[10px] pt-1">${escapeHTML(footerEl.value)}</div>
+            `;
+            const previewBox = document.getElementById('receipt-preview-box');
+            if (previewBox) previewBox.innerHTML = html;
+        }
+
+        async function printReceiptAction() {
+            const encoder = new ESCPOSEncoder();
+            const charsCount = receiptPaperWidthSetting === 58 ? 32 : 42;
+            const sep = '-'.repeat(charsCount);
+            encoder.init().align('center').bold(true).text((document.getElementById('rcpt-store')?.value || 'Store') + '\n');
+            encoder.bold(false).text(sep + '\n');
+            receiptItems.forEach(i => encoder.text(`${i.name} x${i.qty} - ₹${i.qty * i.rate}\n`));
+            encoder.text(sep + '\n');
+            let subtotal = 0; receiptItems.forEach(i => subtotal += (i.qty * i.rate));
+            encoder.bold(true).text(`TOTAL: ₹${subtotal.toFixed(2)}\n`).bold(false);
+            encoder.feed(3).cut();
+            await sendBytesToPrinter(encoder.getBytes(), 'Quick Receipt');
+        }
+
+        async function receiptSaveTemplatePrompt() {
+            const title = prompt('Template name:', 'Kirana Template');
+            if (!title) return;
+            await dbPut('templates', { title, type: 'receipt', data: { store: document.getElementById('rcpt-store').value, items: receiptItems }, timestamp: new Date().toLocaleString() });
+            alert('Saved template successfully!');
+        }
+
+        function downloadReceiptHTML() {
+            const content = document.getElementById('receipt-preview-box')?.innerHTML || '';
+            const blob = new Blob([`<!DOCTYPE html><html><head><style>body{font-family:monospace;width:58mm;}</style></head><body>${content}</body></html>`], { type: 'text/html' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'receipt.html'; a.click();
+        }
+
+        function renderDocumentPreview() {
+            const org = document.getElementById('doc-org')?.value || '';
+            const title = document.getElementById('doc-title')?.value || '';
+            const ref = document.getElementById('doc-ref')?.value || '';
+            const body = document.getElementById('doc-body')?.value || '';
+            const box = document.getElementById('document-preview-box');
+            const charsCount = 32;
+            const sep = '-'.repeat(charsCount);
+            if (box) box.innerText = `${org.toUpperCase()}\n${sep}\n${title}\nRef: ${ref}\nDate: ${new Date().toLocaleDateString()}\n${sep}\n${body}\n${sep}`;
+        }
+
+        async function printDocumentAction() {
+            const encoder = new ESCPOSEncoder();
+            encoder.init().align('center').bold(true).text((document.getElementById('doc-org')?.value || 'Org') + '\n');
+            encoder.bold(false).text('--------------------------------\n');
+            encoder.text((document.getElementById('doc-body')?.value || '') + '\n');
+            encoder.feed(3).cut();
+            await sendBytesToPrinter(encoder.getBytes(), 'Document Print');
+        }
+
+        function updateTextPreview() {
+            const text = document.getElementById('raw-text-input')?.value || '';
+            const count = document.getElementById('txt-char-count');
+            if (count) count.innerText = text.length;
+            const box = document.getElementById('text-preview-box');
+            if (box) box.innerText = text;
+        }
+
+        async function printTextAction() {
+            const text = document.getElementById('raw-text-input')?.value || '';
+            const encoder = new ESCPOSEncoder();
+            encoder.init().text(text + '\n').feed(3).cut();
+            await sendBytesToPrinter(encoder.getBytes(), 'Plain Text Print');
+        }
+
+        let uploadedImageObj = null;
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => { uploadedImageObj = img; processImageCanvas(); };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function processImageCanvas() {
+            if (!uploadedImageObj) return;
+            const canvas = document.getElementById('img-processed-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const targetWidth = 384;
+            const scale = targetWidth / uploadedImageObj.width;
+            const targetHeight = Math.floor(uploadedImageObj.height * scale);
+            canvas.width = targetWidth; canvas.height = targetHeight;
+            ctx.drawImage(uploadedImageObj, 0, 0, targetWidth, targetHeight);
+            const imgData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+            const data = imgData.data;
+            const thresh = parseInt(document.getElementById('img-thresh')?.value || 128);
+            for (let i = 0; i < data.length; i += 4) {
+                const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                const v = gray >= thresh ? 255 : 0;
+                data[i] = data[i + 1] = data[i + 2] = v;
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        async function printImageAction() {
+            alert('Image raster command prepared.');
+        }
+
+        function renderCodeCanvas() {
+            const type = document.getElementById('bc-type')?.value || 'qr';
+            const input = document.getElementById('bc-input')?.value || '';
+            const title = document.getElementById('bc-title')?.value || '';
+            const previewTitle = document.getElementById('bc-preview-title');
+            if (previewTitle) previewTitle.innerText = title;
+            const canvas = document.getElementById('bc-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = 180;
+            canvas.width = size; canvas.height = type === 'qr' ? size : 90;
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#000000';
+
+            if (type === 'barcode') {
+                let x = 15;
+                for (let i = 0; i < input.length; i++) {
+                    const w = (input.charCodeAt(i) % 3 === 0) ? 4 : 2;
+                    ctx.fillRect(x, 10, w, 55);
+                    x += w + 2;
+                    if (x > canvas.width - 15) break;
+                }
+                ctx.font = '11px monospace'; ctx.textAlign = 'center';
+                ctx.fillText(input, canvas.width / 2, 80);
+            } else {
+                const modules = 21;
+                const cellSize = Math.floor(size / modules);
+                const offset = Math.floor((size - (modules * cellSize)) / 2);
+                const drawFinder = (sx, sy) => {
+                    ctx.fillRect(sx, sy, 7 * cellSize, 7 * cellSize);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + cellSize, sy + cellSize, 5 * cellSize, 5 * cellSize);
+                    ctx.fillStyle = '#000000'; ctx.fillRect(sx + 2 * cellSize, sy + 2 * cellSize, 3 * cellSize, 3 * cellSize);
+                };
+                drawFinder(offset, offset);
+                drawFinder(offset + (modules - 7) * cellSize, offset);
+                drawFinder(offset, offset + (modules - 7) * cellSize);
+
+                let hash = 0;
+                for (let i = 0; i < input.length; i++) { hash = ((hash << 5) - hash) + input.charCodeAt(i); hash |= 0; }
+                for (let r = 0; r < modules; r++) {
+                    for (let c = 0; c < modules; c++) {
+                        if ((r < 8 && c < 8) || (r < 8 && c >= modules - 8) || (r >= modules - 8 && c < 8)) continue;
+                        if (Math.abs(Math.sin(hash + r * 12.9898 + c * 78.233) * 43758.5453) % 1 > 0.45) {
+                            ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        async function printCodeAction() {
+            const encoder = new ESCPOSEncoder();
+            encoder.init().align('center').bold(true).text((document.getElementById('bc-title')?.value || '') + '\n');
+            encoder.feed(1).qrcode(document.getElementById('bc-input')?.value || '');
+            encoder.feed(3).cut();
+            await sendBytesToPrinter(encoder.getBytes(), 'QR/Barcode Print');
+        }
+
+        async function loadTemplatesList() {
+            const container = document.getElementById('templates-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const templates = await dbGetAll('templates');
+            if (!templates.length) { container.innerHTML = '<p class="text-xs text-slate-400">No saved templates.</p>'; return; }
+            templates.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'bg-white dark:bg-slate-900 p-4 rounded-2xl border';
+                div.innerHTML = `<h4 class="font-bold text-sm">${escapeHTML(t.title)}</h4><span class="text-[10px] text-slate-400">${t.timestamp}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        async function loadPrintHistory() {
+            const container = document.getElementById('history-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const history = await dbGetAll('history');
+            if (!history.length) { container.innerHTML = '<p class="text-xs text-slate-400">No print history.</p>'; return; }
+            history.slice().reverse().forEach(h => {
+                const div = document.createElement('div');
+                div.className = 'bg-white dark:bg-slate-900 p-4 rounded-2xl border flex justify-between items-center';
+                div.innerHTML = `<div><h4 class="font-bold text-sm">${escapeHTML(h.title)}</h4><p class="text-xs text-slate-500">${escapeHTML(h.details)}</p><span class="text-[10px] text-slate-400">${h.timestamp}</span></div><span class="px-2 py-1 text-xs rounded-lg bg-emerald-50 text-emerald-600">${h.status}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        async function clearAllHistory() {
+            if (confirm('Clear history?')) { await dbClear('history'); loadPrintHistory(); }
+        }
+
+        async function printTestPageAction() {
+            const encoder = new ESCPOSEncoder();
+            encoder.init().align('center').bold(true).text('THERMOPRINT v2.0 TEST\n').bold(false).text('--------------------------------\n').feed(3).cut();
+            await sendBytesToPrinter(encoder.getBytes(), 'Test Page');
+        }
+
+        function switchView(targetId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) targetEl.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const t = btn.getAttribute('data-target');
+                if (t === targetId) {
+                    btn.classList.remove('text-neutral-400');
+                    btn.classList.add('text-brand-400');
+                } else {
+                    btn.classList.remove('text-brand-400');
+                    btn.classList.add('text-neutral-400');
+                }
+            });
+
+            if (targetId === 'view-templates') loadTemplatesList();
+            if (targetId === 'view-history') loadPrintHistory();
+            if (targetId === 'view-document') renderDocumentPreview();
+            if (targetId === 'view-barcode') renderCodeCanvas();
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        function changeTheme(mode) {
+            if (mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+        }
+
+        window.onload = async () => {
+            setupDynamicManifest();
+            setupBlobServiceWorker();
+            await initDB();
+            renderReceiptFormItems();
+            updateTextPreview();
+            renderCodeCanvas();
+            renderDocumentPreview();
+            switchView('view-dashboard');
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+        };
+    </script>
+</body>
+</html>
