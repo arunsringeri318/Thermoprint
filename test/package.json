@@ -1,0 +1,15 @@
+{
+  "name": "thermoprint-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Encoder and end-to-end checks for the single-file ThermoPrint app",
+  "type": "module",
+  "scripts": {
+    "test": "node build-test.mjs && node core-test.mjs && node core-extra.mjs && node app-test.mjs"
+  },
+  "dependencies": {
+    "bwip-js": "^4.11.4",
+    "jsdom": "^31.2.0",
+    "jsqr": "^1.4.0"
+  }
+}
