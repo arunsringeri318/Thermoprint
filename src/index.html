@@ -365,10 +365,6 @@
                 </div>
             </div>
         </section>
-
-        <!-- ================= TABLE ================= -->
-<section class="view" id="view-table" aria-labelledby="h-table">            <div class="view-head">                <div>                    <h2 id="h-table" tabindex="-1">Print table</h2>                    <p>Dynamic Table Creator for 3-inch thermal receipt printers (80mm width).</p>                </div>                <div class="head-actions">                    <button type="button" class="btn btn-primary" data-cmd="table-print"><svg><use href="#i-printer"/></svg>Print thermal table</button>                </div>            </div>            <div class="split">                <div class="stack">                    <div class="card">                        <div class="card-title">Table setup</div>                        <div class="form-grid">                            <div class="field">                                <label for="table-rows">Rows</label>                                <input class="input" id="table-rows" type="number" min="1" max="50" value="3">                            </div>                            <div class="field">                                <label for="table-cols">Columns</label>                                <input class="input" id="table-cols" type="number" min="1" max="20" value="3">                            </div>                            <div class="field">                                <label for="table-template">Template</label>                                <select class="select" id="table-template">                                    <option value="basic">Basic Table</option>                                    <option value="invoice">Invoice</option>                                    <option value="schedule">Schedule</option>                                    <option value="checklist">Checklist</option>                                    <option value="meeting">Meeting Notes</option>                                </select>                            </div>                            <div class="field">                                <label for="table-header-align">Header Alignment</label>                                <select class="select" id="table-header-align">                                    <option value="left">Left</option>                                    <option value="center">Center</option>                                    <option value="right">Right</option>                                </select>                            </div>                            <div class="field">                                <label for="table-font-size">Font size</label>                                <select class="select" id="table-font-size">                                    <option value="normal">Normal</option>                                    <option value="double-width">Double width</option>                                    <option value="double-height">Double height</option>                                    <option value="double">Double width + height</option>                                </select>                            </div>                            <div class="field">                                <label for="table-feed">Feed lines after</label>                                <input class="input" id="table-feed" type="number" min="0" max="10" value="3">                            </div>                            <div class="field">                                <span class="field-label">Cut</span>                                <label class="check"><input type="checkbox" id="table-cut" checked> Auto-cut after printing</label>                            </div>                        </div>                    </div>                    <div class="card">                        <div class="card-title">Table editor</div>                        <div id="table-editor">                            <p>Set rows and columns above to start editing.</p>                        </div>                    </div>                </div>                <div class="stack">                    <div class="card">                        <div class="card-title">Table preview</div>                        <div class="preview-wrap"><div class="paper lines" id="table-paper" aria-live="polite"></div></div>                    </div>                    <div class="card">                        <div class="card-title">Table data (JSON)</div>                        <textarea id="table-data-json" class="textarea mono" rows="5" style="width:100%"></textarea>                    </div>                </div>            </div>        </section>
-        <!-- ================= IMAGE ================= -->
         <section class="view" id="view-image" aria-labelledby="h-image">
             <div class="view-head">
                 <div>
@@ -399,53 +395,86 @@
                                 <option value="jarvis">Jarvis (medium)</option>
                                 <option value="burkes">Burkes (medium)</option>
                                 <option value="sierra">Sierra (bold)</option>
-                                <option value="sierra-lite">Sierra Lite (fast)</option>
-                                <option value="text">ASCII text (fastest)</option>
+                                <option value="sierra-lite">Sierra-Lite (light)</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="img-fit">Fit</label>
-                            <select class="select" id="img-fit">
-                                <option value="width">Full paper width</option>
-                                <option value="half">Half width, centered</option>
-                                <option value="original">Original dots (max width)</option>
+                            <label for="img-quality">Quality</label>
+                            <select class="select" id="img-quality">
+                                <option value="draft">Draft</option>
+                                <option value="normal">Normal</option>
+                                <option value="fine">Fine</option>
                             </select>
                         </div>
+                        <div class="field">
+                            <label for="img-mirror">Mirror</label>
+                            <label class="check"><input type="checkbox" id="img-mirror"> Horizontally</label>
+                        </div>
+                        <div class="field">
+                            <label for="img-rotate">Rotate</label>
+                            <select class="select" id="img-rotate">
+                                <option value="0">0°</option>
+                                <option value="90">90°</option>
+                                <option value="180">180°</option>
+                                <option value="270">270°</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="img-scale">Scale</label>
+                            <input class="input" id="img-scale" type="number" min="10" max="500" value="100">
+                        </div>
                     </div>
-                    <div class="field">
-                        <div class="spread"><label for="img-thresh">Black/white cutoff</label><output id="img-thresh-out" for="img-thresh">128</output></div>
-                        <div class="range-row"><input type="range" id="img-thresh" min="20" max="235" value="128"></div>
-                    </div>
-                    <div class="note"><svg><use href="#i-info"/></svg><span>Images print at <strong id="img-width-label">576</strong> dots wide (80 mm). Switch to 58 mm in printer setup for 384.</span></div>
                 </div>
-                <div class="card stack">
-                    <div class="spread">
-                        <div class="card-title" style="margin:0">Monochrome preview</div>
-                        <span class="badge" id="img-dims">0 × 0</span>
-                    </div>
-                    <div class="canvas-box">
-                        <canvas id="img-canvas" hidden></canvas>
-                        <div class="placeholder" id="img-placeholder"><svg><use href="#i-image"/></svg><span>Upload an image to preview the thermal rendering</span></div>
-                    </div>
+                <div 
+                    <div class="note"><svg><use href="#i-info"/></svg><span>Images print at <strong id="img-width-label">576</strong> dots wide (80 mm). Switch to 58 mm in printer setup for 384.</span></div>
+class="card stack">
+                    <div class="card-title">Preview</div>
+                    <div class="preview-wrap"><div class="paper lines" id="image-paper" aria-live="polite"></div></div>
                 </div>
             </div>
         </section>
 
-        <!-- ================= CODE ================= -->
+
+        <!-- ================= TABLE ================= -->
+<section class="view" id="view-table" aria-labelledby="h-table">            <div class="view-head">                <div>                    <h2 id="h-table" tabindex="-1">Print table</h2>                    <p>Dynamic Table Creator for 3-inch thermal receipt printers (80mm width).</p>                </div>                <div class="head-actions">                    <button type="button" class="btn btn-primary" data-cmd="table-print"><svg><use href="#i-printer"/></svg>Print thermal table</button>                </div>            </div>            <div class="split">                <div class="stack">                    <div class="card">                        <div class="card-title">Table setup</div>                        <div class="form-grid">                            <div class="field">                                <label for="table-rows">Rows</label>                                <input class="input" id="table-rows" type="number" min="1" max="100" value="3">                            </div>                            <div class="field">                                <label for="table-cols">Columns</label>                                <input class="input" id="table-cols" type="number" min="1" max="50" value="3">                            </div>                            <div class="field">                                <label for="table-template">Template</label>                                <select class="select" id="table-template">                                    <option value="basic">Basic Table</option>                                    <option value="invoice">Invoice</option>                                    <option value="schedule">Schedule</option>                                    <option value="checklist">Checklist</option>                                    <option value="meeting">Meeting Notes</option>                                </select>                            </div>                            <div class="field">                                <label for="table-header-align">Header Alignment</label>                                <select class="select" id="table-header-align">                                    <option value="left">Left</option>                                    <option value="center">Center</option>                                    <option value="right">Right</option>                                </select>                            </div>                            <div class="field">                                <label for="table-font-size">Font size</label>                                <select class="select" id="table-font-size">                                    <option value="normal">Normal</option>                                    <option value="double-width">Double width</option>                                    <option value="double-height">Double height</option>                                    <option value="double">Double width + height</option>                                </select>                            </div>                            <div class="field">                                <label for="table-feed">Feed lines after</label>                                <input class="input" id="table-feed" type="number" min="0" max="10" value="3">                            </div>                            <div class="field">                                <span class="field-label">Cut</span>                                <label class="check"><input type="checkbox" id="table-cut" checked> Auto-cut after printing</label>                            </div>                        </div>                    </div>                    <div class="card">                        <div class="card-title">Table editor</div>                        <div id="table-editor">                            <!-- Table editor will be generated dynamically by JS -->                            <p>Set rows and columns above, then click below to add/remove rows/columns.</p>                        </div>                    </div>                </div>                <div class="stack">                    <div class="card">                        <div class="card-title">Table preview</div>                        <div class="preview-wrap"><div class="paper lines" id="table-paper" aria-live="polite"></div></div>                    </div>                    <div class="card">                        <div class="card-title">Table data (JSON)</div>                        <textarea id="table-data-json" class="textarea mono" rows="5" style="width:100%"></textarea>                    </div>                </div>            </div>        </section>
         <section class="view" id="view-code" aria-labelledby="h-code">
             <div class="view-head">
                 <div>
-                    <h2 id="h-code" tabindex="-1">QR &amp; barcode</h2>
-                    <p>Generate real, scannable QR codes and CODE128 barcodes.</p>
+                    <h2 id="h-code" tabindex="-1">Print code</h2>
+                    <p>Encode and print CODE128 barcodes.</p>
                 </div>
                 <div class="head-actions">
-                    <button type="button" class="btn btn-primary" data-cmd="code-print"><svg><use href="#i-printer"/></svg>Print label</button>
+                    <button type="button" class="btn btn-primary" data-cmd="code-print"><svg><use href="#i-printer"/></svg>Print code</button>
                 </div>
             </div>
-            <div class="split">
+            <div class="split-6 grid">
                 <div class="card stack">
-                    <div>
-                        <div class="field-label" style="margin-bottom:6px">Code type</div>
+                    <div class="field">
+                        <label for="code-data">Code data</label>
+                        <input class="input" id="code-data" type="text" value="THERMOPRINT">
+                    </div>
+                    <div class="field">
+                        <label for="code-type">Type</label>
+                        <select class="select" id="code-type">
+                            <option value="code128">CODE128</option>
+                            <option value="code39">CODE39</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="code-width">Width</label>
+                        <input class="input" id="code-width" type="number" min="2" max="10" value="3">
+                    </div>
+                    <div class="field">
+                        <label for="code-height">Height</label>
+                        <input class="input" id="code-height" type="number" min="1" max="10" value="3">
+                    </div>
+                </div>
+                <div class="card stack">
+                    <div class="card-title">Preview</div>
+                    <div class="preview-wrap"><div class="paper lines" id="code-paper" aria-live="polite"></div></div>
+                </div>
+            </div>
+        </section>
                         <div class="segmented" role="group" aria-label="Code type">
                             <button type="button" data-code-type="qr" aria-pressed="true">QR code</button>
                             <button type="button" data-code-type="barcode" aria-pressed="false">CODE128</button>
