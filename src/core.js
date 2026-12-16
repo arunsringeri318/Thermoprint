@@ -456,7 +456,7 @@ function buildTestLines(width, codePage) {
     const lines = [];
     const push = (text, bold = false) => lines.push({ text, bold });
     const center = (text, bold = false) => wrapText(text, w).forEach((l) => push(centerLine(l, w), bold));
-    center('THERMOPRINT v3.1', true);
+    center('THERMOPRINT v3.2', true);
     center('THERMAL TEST PAGE');
     push(sep);
     push(`Paper: ${w} chars`);
@@ -468,6 +468,32 @@ function buildTestLines(width, codePage) {
     push(sep);
     center('If you can read this,');
     center('printing works.');
+    return lines;
+}
+
+/* ---------- table ---------- */
+
+function buildTableLines(data, width, codePage) {
+    const w = Number(width) || 32;
+    const s = (v) => sanitizeForPrint(v == null ? '' : v, codePage || 'CP437');
+    const lines = [];
+    const push = (text, bold = false) => lines.push({ text, bold });
+    const pushRow = (cells, bold) => {
+        const colWidth = Math.max(1, Math.floor(w / cells.length));
+        let rowText = '';
+        cells.forEach((cell, idx) => {
+            const colText = s(cell != null ? cell : '');
+            const wrapped = wrapText(colText, colWidth - 2);
+            rowText += (idx > 0 ? '  ' : '') + (wrapped[0] || '');
+        });
+        push(rowText, bold);
+    };
+    if (Array.isArray(data)) {
+        data.forEach((row, rowIdx) => {
+            const isBold = rowIdx === 0;
+            pushRow(row, isBold);
+        });
+    }
     return lines;
 }
 

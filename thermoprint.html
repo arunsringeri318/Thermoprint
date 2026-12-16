@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
 <meta name="description" content="ThermoPrint — offline ESC/POS thermal printer utility for 80 mm and 58 mm receipt printers.">
-<title>ThermoPrint v3.1 — Thermal Printer Utility</title>
+<title>ThermoPrint v3.2 — Thermal Printer Utility</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Cpath d='M20 14h24v36l-4-3-4 3-4-3-4 3-4-3-4 3z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M26 24h12M26 32h12M26 40h8' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
@@ -374,6 +374,7 @@ html.dark .nav-btn[aria-current="page"] { color: var(--brand); }
 .tile-templates { background: linear-gradient(145deg, #e11d48, #be123c); }
 .tile-printer { background: linear-gradient(145deg, #4f46e5, #4338ca); }
 .tile-history { background: linear-gradient(145deg, #475569, #334155); }
+.tile-table { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
 
 .tips {
     border: 1px solid var(--border);
@@ -925,6 +926,7 @@ dialog::backdrop { background: rgba(2, 6, 23, .62); backdrop-filter: blur(3px); 
     <symbol id="i-align" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3M21 6H3M21 14H3M17 18H3"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
     <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v3M14 21h3M21 20v1"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v2h18v2H3V3h-2v-2H5v-2h6v-2H3v-2zM3 7v2h2l8 4v2h-2v-2H5v-2H3zM7 3h4v18H3v-2H7V3zM15 3h4v18h-2v-2H15V3zM15 7v2h2l4 4v2h-2v-2h-2V7z"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
@@ -961,7 +963,7 @@ dialog::backdrop { background: rgba(2, 6, 23, .62); backdrop-filter: blur(3px); 
         <div class="brand-text">
             <div class="brand-name">
                 <h1>ThermoPrint</h1>
-                <span class="brand-version">v3.1</span>
+                <span class="brand-version">v3.2</span>
             </div>
             <div class="brand-status">
                 <span class="dot" id="hdr-dot" aria-hidden="true"></span>
@@ -995,7 +997,7 @@ dialog::backdrop { background: rgba(2, 6, 23, .62); backdrop-filter: blur(3px); 
                 <div class="sep" role="separator"></div>
                 <button type="button" role="menuitem" data-cmd="about">
                     <svg><use href="#i-info"/></svg>About
-                    <small>v3.1</small>
+                    <small>v3.2</small>
                 </button>
             </div>
         </div>
@@ -1067,6 +1069,14 @@ dialog::backdrop { background: rgba(2, 6, 23, .62); backdrop-filter: blur(3px); 
                 <button type="button" class="tile tile-code" data-goto="view-code">
                     <span class="tile-ico"><svg><use href="#i-qr"/></svg></span>
                     <span><h3>QR &amp; barcode</h3><p>Real, scannable codes</p></span>
+                </button>
+                <button type="button" class="tile tile-code" data-goto="view-code">
+                    <span class="tile-ico"><svg><use href="#i-qr"/></svg></span>
+                    <span><h3>QR &amp; barcode</h3><p>Real, scannable codes</p></span>
+                </button>
+                <button type="button" class="tile tile-table" data-goto="view-table">
+                    <span class="tile-ico"><svg><use href="#i-table"/></svg></span>
+                    <span><h3>Print table</h3><p>Editable grid, fill cells, print</p></span>
                 </button>
                 <button type="button" class="tile tile-templates" data-goto="view-templates">
                     <span class="tile-ico"><svg><use href="#i-folder"/></svg></span>
@@ -1257,6 +1267,77 @@ dialog::backdrop { background: rgba(2, 6, 23, .62); backdrop-filter: blur(3px); 
                     <div class="card">
                         <div class="card-title">Text preview</div>
                         <div class="preview-wrap"><div class="paper lines" id="text-paper" aria-live="polite"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TABLE ================= -->
+        <section class="view" id="view-table" aria-labelledby="h-table">
+            <div class="view-head">
+                <div>
+                    <h2 id="h-table" tabindex="-1">Print table</h2>
+                    <p>Create a table with rows and columns, fill cell contents, and print.</p>
+                </div>
+                <div class="head-actions">
+                    <button type="button" class="btn btn-primary" data-cmd="table-print"><svg><use href="#i-printer"/></svg>Print table</button>
+                </div>
+            </div>
+            <div class="split">
+                <div class="stack">
+                    <div class="card">
+                        <div class="card-title">Table setup</div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="table-rows">Rows</label>
+                                <input class="input" id="table-rows" type="number" min="1" max="50" value="3">
+                            </div>
+                            <div class="field">
+                                <label for="table-cols">Columns</label>
+                                <input class="input" id="table-cols" type="number" min="1" max="20" value="3">
+                            </div>
+                            <div class="field">
+                                <label for="table-align">Alignment</label>
+                                <select class="select" id="table-align">
+                                    <option value="left">Left</option>
+                                    <option value="center">Center</option>
+                                    <option value="right">Right</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="table-font-size">Font size</label>
+                                <select class="select" id="table-font-size">
+                                    <option value="normal">Normal</option>
+                                    <option value="double-width">Double width</option>
+                                    <option value="double-height">Double height</option>
+                                    <option value="double">Double width + height</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="table-feed">Feed lines after</label>
+                                <input class="input" id="table-feed" type="number" min="0" max="10" value="3">
+                            </div>
+                            <div class="field">
+                                <span class="field-label">Cut</span>
+                                <label class="check"><input type="checkbox" id="table-cut" checked> Auto-cut after printing</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Table editor</div>
+                        <div id="table-editor">
+                            <p>Set rows and columns above to start editing.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stack">
+                    <div class="card">
+                        <div class="card-title">Table preview</div>
+                        <div class="preview-wrap"><div class="paper lines" id="table-paper" aria-live="polite"></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Table data (JSON)</div>
+                        <textarea id="table-data-json" class="textarea mono" rows="5" style="width:100%"></textarea>
                     </div>
                 </div>
             </div>
@@ -1624,6 +1705,7 @@ dialog::backdrop { background: rgba(2, 6, 23, .62); backdrop-filter: blur(3px); 
         <button type="button" class="nav-btn" data-view="view-document"><svg><use href="#i-file"/></svg><span>Document</span></button>
         <button type="button" class="nav-btn" data-view="view-text"><svg><use href="#i-align"/></svg><span>Text</span></button>
         <button type="button" class="nav-btn" data-view="view-templates"><svg><use href="#i-folder"/></svg><span>Templates</span></button>
+        <button type="button" class="nav-btn" data-view="view-table"><svg><use href="#i-table"/></svg><span>Print table</span></button>
         <button type="button" class="nav-btn" data-view="view-printer"><svg><use href="#i-printer"/></svg><span>Printer</span></button>
         <button type="button" class="nav-btn" data-view="view-history"><svg><use href="#i-clock"/></svg><span>History</span></button>
         <button type="button" class="nav-btn" data-view="view-settings"><svg><use href="#i-gear"/></svg><span>Settings</span></button>
@@ -2754,7 +2836,7 @@ function buildTestLines(width, codePage) {
     const lines = [];
     const push = (text, bold = false) => lines.push({ text, bold });
     const center = (text, bold = false) => wrapText(text, w).forEach((l) => push(centerLine(l, w), bold));
-    center('THERMOPRINT v3.1', true);
+    center('THERMOPRINT v3.2', true);
     center('THERMAL TEST PAGE');
     push(sep);
     push(`Paper: ${w} chars`);
@@ -2766,6 +2848,32 @@ function buildTestLines(width, codePage) {
     push(sep);
     center('If you can read this,');
     center('printing works.');
+    return lines;
+}
+
+/* ---------- table ---------- */
+
+function buildTableLines(data, width, codePage) {
+    const w = Number(width) || 32;
+    const s = (v) => sanitizeForPrint(v == null ? '' : v, codePage || 'CP437');
+    const lines = [];
+    const push = (text, bold = false) => lines.push({ text, bold });
+    const pushRow = (cells, bold) => {
+        const colWidth = Math.max(1, Math.floor(w / cells.length));
+        let rowText = '';
+        cells.forEach((cell, idx) => {
+            const colText = s(cell != null ? cell : '');
+            const wrapped = wrapText(colText, colWidth - 2);
+            rowText += (idx > 0 ? '  ' : '') + (wrapped[0] || '');
+        });
+        push(rowText, bold);
+    };
+    if (Array.isArray(data)) {
+        data.forEach((row, rowIdx) => {
+            const isBold = rowIdx === 0;
+            pushRow(row, isBold);
+        });
+    }
     return lines;
 }
 
@@ -5596,6 +5704,242 @@ globalThis.ThermoCore = ThermoCore;
                 }));
             } catch (err) { /* ignore */ }
         });
+    }
+
+    /* -----------------
+       Table editor
+       ----------------- */
+
+    function renderTableEditor() {
+        const rows = Number($('table-rows')?.value || 3);
+        const cols = Number($('table-cols')?.value || 3);
+        const editor = $('table-editor');
+        if (!editor) return;
+        editor.innerHTML = '';
+        // Add row/column control buttons
+        const controls = document.createElement('div');
+        controls.style.display = 'flex';
+        controls.style.justifyContent = 'space-between';
+        controls.style.alignItems = 'center';
+        controls.style.marginBottom = '8px';
+        const addRowBtn = document.createElement('button');
+        addRowBtn.type = 'button';
+        addRowBtn.className = 'btn btn-ghost';
+        addRowBtn.style.padding = '4px 8px';
+        addRowBtn.innerHTML = '+';
+        addRowBtn.addEventListener('click', () => {
+            // Increase rows by 1, max 50
+            const newRows = Math.min(rows + 1, 50);
+            $('table-rows').value = newRows;
+            renderTableEditor();
+            renderTablePreview();
+        });
+        const addColBtn = document.createElement('button');
+        addColBtn.type = 'button';
+        addColBtn.className = 'btn btn-ghost';
+        addColBtn.style.padding = '4px 8px';
+        addColBtn.innerHTML = '+';
+        addColBtn.addEventListener('click', () => {
+            // Increase columns by 1, max 20
+            const newCols = Math.min(cols + 1, 20);
+            $('table-cols').value = newCols;
+            renderTableEditor();
+            renderTablePreview();
+        });
+        controls.appendChild(addRowBtn);
+        controls.appendChild(addColBtn);
+        editor.appendChild(controls);
+        // Build the table
+        const table = document.createElement('table');
+        table.style.borderCollapse = 'collapse';
+        table.style.width = '100%';
+        table.style.tableLayout = 'fixed';
+        // Add header row with column numbers
+        const headerTr = document.createElement('tr');
+        headerTr.style.height = '25px';
+        const headerTd = document.createElement('td');
+        headerTd.style.border = '1px solid var(--border)';
+        headerTd.style.padding = '4px';
+        headerTd.style.fontFamily = 'var(--mono)';
+        headerTd.style.fontSize = '10px';
+        headerTd.style.color = 'var(--muted)';
+        headerTd.style.fontWeight = 'bold';
+        headerTd.style.width = '30px';
+        headerTd.textContent = '#';
+        headerTr.appendChild(headerTd);
+        for (let c = 0; c < cols; c++) {
+            const th = document.createElement('td');
+            th.style.border = '1px solid var(--border)';
+            th.style.padding = '4px';
+            th.style.fontFamily = 'var(--mono)';
+            th.style.fontSize = '10px';
+            th.style.color = 'var(--muted)';
+            th.style.fontWeight = 'bold';
+            th.style.textAlign = 'center';
+            th.style.width = '30px';
+            th.textContent = String.fromCharCode(65 + c) || String(c);
+            headerTr.appendChild(th);
+        }
+        table.appendChild(headerTr);
+        for (let r = 0; r < rows; r++) {
+            const tr = document.createElement('tr');
+            tr.style.height = '30px';
+            // Row number cell
+            const rowNumTd = document.createElement('td');
+            rowNumTd.style.border = '1px solid var(--border)';
+            rowNumTd.style.padding = '4px';
+            rowNumTd.style.fontFamily = 'var(--mono)';
+            rowNumTd.style.fontSize = '10px';
+            rowNumTd.style.color = 'var(--muted)';
+            rowNumTd.style.fontWeight = 'bold';
+            rowNumTd.style.textAlign = 'center';
+            rowNumTd.style.width = '30px';
+            rowNumTd.textContent = String(r + 1);
+            tr.appendChild(rowNumTd);
+            for (let c = 0; c < cols; c++) {
+                const td = document.createElement('td');
+                td.style.border = '1px solid var(--border)';
+                td.style.padding = '4px';
+                td.style.wordBreak = 'break-word';
+                td.style.fontFamily = 'var(--mono)';
+                td.style.fontSize = '11px';
+                td.dataset.r = r;
+                td.dataset.c = c;
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'input';
+                inp.style.width = '100%';
+                inp.style.boxSizing = 'border-box';
+                td.appendChild(inp);
+                tr.appendChild(td);
+            }
+            table.appendChild(tr);
+        }
+        editor.appendChild(table);
+        // Set initial focus on first cell
+        const firstInp = editor.querySelector('input');
+        if (firstInp) firstInp.focus();
+        // Save cell data
+        const cells = {};
+        editor.querySelectorAll('td').forEach((td) => {
+            cells[`${td.dataset.r}-${td.dataset.c}`] = { element: td, input: td.querySelector('input') };
+        });
+        // Store cells reference for later
+        state.table.cells = cells;
+        // Handle cell input
+        editor.addEventListener('input', (e) => {
+            const target = e.target;
+            if (target.tagName === 'INPUT') {
+                const key = `${target.parentElement.dataset.r}-${target.parentElement.dataset.c}`;
+                if (state.table.cells[key]) {
+                    state.table.cells[key].input.value = target.value;
+                }
+            }
+        });
+    }
+
+    function renderTablePreview() {
+        const rows = Number($('table-rows')?.value || 3);
+        const cols = Number($('table-cols')?.value || 3);
+        const align = $('table-align')?.value || 'left';
+        const data = [];
+        if (state.table && state.table.cells) {
+            const maxR = Math.max(...Object.keys(state.table.cells).map(k => parseInt(k.split('-')[0]))) + 1 || rows;
+            const maxC = Math.max(...Object.keys(state.table.cells).map(k => parseInt(k.split('-')[1])) + 1 || cols);
+            for (let r = 0; r < rows; r++) {
+                const row = [];
+                for (let c = 0; c < cols; c++) {
+                    const key = `${r}-${c}`;
+                    row.push(state.table.cells[key] ? state.table.cells[key].input.value : '');
+                }
+                data.push(row);
+            }
+        } else {
+            // Empty table with headers
+            for (let r = 0; r < rows; r++) {
+                data.push(Array(cols).fill(''));
+            }
+        }
+        // Render as text lines
+        const width = state.settings.paperWidth === 80 ? 42 : 32;
+        const lines = buildTableLines(data, width, state.settings.codePage);
+        const preview = $('table-paper');
+        if (!preview) return;
+        preview.innerHTML = '';
+        lines.forEach((line, idx) => {
+            const div = document.createElement('div');
+            div.className = 'ln' + (line.bold ? ' b' : '');
+            div.textContent = line.text || '';
+            preview.appendChild(div);
+        });
+        // Also update the JSON textarea
+        const jsonTextarea = $('#table-data-json');
+        if (jsonTextarea) {
+            jsonTextarea.value = JSON.stringify(data);
+            jsonTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    }
+
+    function handleTablePrint() {
+        const rows = Number($('table-rows')?.value || 3);
+        const cols = Number($('table-cols')?.value || 3);
+        // Collect cell data
+        const data = [];
+        if (state.table && state.table.cells) {
+            const maxR = rows;
+            const maxC = cols;
+            for (let r = 0; r < maxR; r++) {
+                const row = [];
+                for (let c = 0; c < maxC; c++) {
+                    const key = `${r}-${c}`;
+                    row.push(state.table.cells[key] ? state.table.cells[key].input.value : '');
+                }
+                data.push(row);
+            }
+        } else {
+            for (let r = 0; r < rows; r++) {
+                data.push(Array(cols).fill(''));
+            }
+        }
+        // Build lines and print
+        const width = state.settings.paperWidth === 80 ? 42 : 32;
+        const lines = buildTableLines(data, width, state.settings.codePage);
+        const desc = {
+            kind: 'table',
+            title: 'Table',
+            data: { rows, cols, align: $('table-align')?.value || 'left', cells: data }
+        };
+        // Use the existing submitJob / processJob path
+        submitJob(desc, { history: true });
+    }
+
+    function bindTableEvents() {
+        const rowsInp = $('table-rows');
+        const colsInp = $('table-cols');
+        if (rowsInp) {
+            rowsInp.addEventListener('change', () => {
+                renderTableEditor();
+                renderTablePreview();
+            });
+        }
+        if (colsInp) {
+            colsInp.addEventListener('change', () => {
+                renderTableEditor();
+                renderTablePreview();
+            });
+        }
+        // Print button
+        const printBtn = $('[data-cmd="table-print"]');
+        if (printBtn) {
+            printBtn.addEventListener('click', handleTablePrint);
+        }
+    }
+
+    function bindTableEventsOnce() {
+        // Only bind once
+        if (state.tableBound) return;
+        bindTableEvents();
+        state.tableBound = true;
     }
 
 

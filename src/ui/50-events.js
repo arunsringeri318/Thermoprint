@@ -368,3 +368,239 @@
             } catch (err) { /* ignore */ }
         });
     }
+
+    /* -----------------
+       Table editor
+       ----------------- */
+
+    function renderTableEditor() {
+        const rows = Number($('table-rows')?.value || 3);
+        const cols = Number($('table-cols')?.value || 3);
+        const editor = $('table-editor');
+        if (!editor) return;
+        editor.innerHTML = '';
+        // Add row/column control buttons
+        const controls = document.createElement('div');
+        controls.style.display = 'flex';
+        controls.style.justifyContent = 'space-between';
+        controls.style.alignItems = 'center';
+        controls.style.marginBottom = '8px';
+        const addRowBtn = document.createElement('button');
+        addRowBtn.type = 'button';
+        addRowBtn.className = 'btn btn-ghost';
+        addRowBtn.style.padding = '4px 8px';
+        addRowBtn.innerHTML = '+';
+        addRowBtn.addEventListener('click', () => {
+            // Increase rows by 1, max 50
+            const newRows = Math.min(rows + 1, 50);
+            $('table-rows').value = newRows;
+            renderTableEditor();
+            renderTablePreview();
+        });
+        const addColBtn = document.createElement('button');
+        addColBtn.type = 'button';
+        addColBtn.className = 'btn btn-ghost';
+        addColBtn.style.padding = '4px 8px';
+        addColBtn.innerHTML = '+';
+        addColBtn.addEventListener('click', () => {
+            // Increase columns by 1, max 20
+            const newCols = Math.min(cols + 1, 20);
+            $('table-cols').value = newCols;
+            renderTableEditor();
+            renderTablePreview();
+        });
+        controls.appendChild(addRowBtn);
+        controls.appendChild(addColBtn);
+        editor.appendChild(controls);
+        // Build the table
+        const table = document.createElement('table');
+        table.style.borderCollapse = 'collapse';
+        table.style.width = '100%';
+        table.style.tableLayout = 'fixed';
+        // Add header row with column numbers
+        const headerTr = document.createElement('tr');
+        headerTr.style.height = '25px';
+        const headerTd = document.createElement('td');
+        headerTd.style.border = '1px solid var(--border)';
+        headerTd.style.padding = '4px';
+        headerTd.style.fontFamily = 'var(--mono)';
+        headerTd.style.fontSize = '10px';
+        headerTd.style.color = 'var(--muted)';
+        headerTd.style.fontWeight = 'bold';
+        headerTd.style.width = '30px';
+        headerTd.textContent = '#';
+        headerTr.appendChild(headerTd);
+        for (let c = 0; c < cols; c++) {
+            const th = document.createElement('td');
+            th.style.border = '1px solid var(--border)';
+            th.style.padding = '4px';
+            th.style.fontFamily = 'var(--mono)';
+            th.style.fontSize = '10px';
+            th.style.color = 'var(--muted)';
+            th.style.fontWeight = 'bold';
+            th.style.textAlign = 'center';
+            th.style.width = '30px';
+            th.textContent = String.fromCharCode(65 + c) || String(c);
+            headerTr.appendChild(th);
+        }
+        table.appendChild(headerTr);
+        for (let r = 0; r < rows; r++) {
+            const tr = document.createElement('tr');
+            tr.style.height = '30px';
+            // Row number cell
+            const rowNumTd = document.createElement('td');
+            rowNumTd.style.border = '1px solid var(--border)';
+            rowNumTd.style.padding = '4px';
+            rowNumTd.style.fontFamily = 'var(--mono)';
+            rowNumTd.style.fontSize = '10px';
+            rowNumTd.style.color = 'var(--muted)';
+            rowNumTd.style.fontWeight = 'bold';
+            rowNumTd.style.textAlign = 'center';
+            rowNumTd.style.width = '30px';
+            rowNumTd.textContent = String(r + 1);
+            tr.appendChild(rowNumTd);
+            for (let c = 0; c < cols; c++) {
+                const td = document.createElement('td');
+                td.style.border = '1px solid var(--border)';
+                td.style.padding = '4px';
+                td.style.wordBreak = 'break-word';
+                td.style.fontFamily = 'var(--mono)';
+                td.style.fontSize = '11px';
+                td.dataset.r = r;
+                td.dataset.c = c;
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'input';
+                inp.style.width = '100%';
+                inp.style.boxSizing = 'border-box';
+                td.appendChild(inp);
+                tr.appendChild(td);
+            }
+            table.appendChild(tr);
+        }
+        editor.appendChild(table);
+        // Set initial focus on first cell
+        const firstInp = editor.querySelector('input');
+        if (firstInp) firstInp.focus();
+        // Save cell data
+        const cells = {};
+        editor.querySelectorAll('td').forEach((td) => {
+            cells[`${td.dataset.r}-${td.dataset.c}`] = { element: td, input: td.querySelector('input') };
+        });
+        // Store cells reference for later
+        state.table.cells = cells;
+        // Handle cell input
+        editor.addEventListener('input', (e) => {
+            const target = e.target;
+            if (target.tagName === 'INPUT') {
+                const key = `${target.parentElement.dataset.r}-${target.parentElement.dataset.c}`;
+                if (state.table.cells[key]) {
+                    state.table.cells[key].input.value = target.value;
+                }
+            }
+        });
+    }
+
+    function renderTablePreview() {
+        const rows = Number($('table-rows')?.value || 3);
+        const cols = Number($('table-cols')?.value || 3);
+        const align = $('table-align')?.value || 'left';
+        const data = [];
+        if (state.table && state.table.cells) {
+            const maxR = Math.max(...Object.keys(state.table.cells).map(k => parseInt(k.split('-')[0]))) + 1 || rows;
+            const maxC = Math.max(...Object.keys(state.table.cells).map(k => parseInt(k.split('-')[1])) + 1 || cols);
+            for (let r = 0; r < rows; r++) {
+                const row = [];
+                for (let c = 0; c < cols; c++) {
+                    const key = `${r}-${c}`;
+                    row.push(state.table.cells[key] ? state.table.cells[key].input.value : '');
+                }
+                data.push(row);
+            }
+        } else {
+            // Empty table with headers
+            for (let r = 0; r < rows; r++) {
+                data.push(Array(cols).fill(''));
+            }
+        }
+        // Render as text lines
+        const width = state.settings.paperWidth === 80 ? 42 : 32;
+        const lines = buildTableLines(data, width, state.settings.codePage);
+        const preview = $('table-paper');
+        if (!preview) return;
+        preview.innerHTML = '';
+        lines.forEach((line, idx) => {
+            const div = document.createElement('div');
+            div.className = 'ln' + (line.bold ? ' b' : '');
+            div.textContent = line.text || '';
+            preview.appendChild(div);
+        });
+        // Also update the JSON textarea
+        const jsonTextarea = $('#table-data-json');
+        if (jsonTextarea) {
+            jsonTextarea.value = JSON.stringify(data);
+            jsonTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    }
+
+    function handleTablePrint() {
+        const rows = Number($('table-rows')?.value || 3);
+        const cols = Number($('table-cols')?.value || 3);
+        // Collect cell data
+        const data = [];
+        if (state.table && state.table.cells) {
+            const maxR = rows;
+            const maxC = cols;
+            for (let r = 0; r < maxR; r++) {
+                const row = [];
+                for (let c = 0; c < maxC; c++) {
+                    const key = `${r}-${c}`;
+                    row.push(state.table.cells[key] ? state.table.cells[key].input.value : '');
+                }
+                data.push(row);
+            }
+        } else {
+            for (let r = 0; r < rows; r++) {
+                data.push(Array(cols).fill(''));
+            }
+        }
+        // Build lines and print
+        const width = state.settings.paperWidth === 80 ? 42 : 32;
+        const lines = buildTableLines(data, width, state.settings.codePage);
+        const desc = {
+            kind: 'table',
+            title: 'Table',
+            data: { rows, cols, align: $('table-align')?.value || 'left', cells: data }
+        };
+        // Use the existing submitJob / processJob path
+        submitJob(desc, { history: true });
+    }
+
+    function bindTableEvents() {
+        const rowsInp = $('table-rows');
+        const colsInp = $('table-cols');
+        if (rowsInp) {
+            rowsInp.addEventListener('change', () => {
+                renderTableEditor();
+                renderTablePreview();
+            });
+        }
+        if (colsInp) {
+            colsInp.addEventListener('change', () => {
+                renderTableEditor();
+                renderTablePreview();
+            });
+        }
+        // Print button
+        const printBtn = $('[data-cmd="table-print"]');
+        if (printBtn) {
+            printBtn.addEventListener('click', handleTablePrint);
+        }
+    }
+
+    function bindTableEventsOnce() {
+        // Only bind once
+        if (state.tableBound) return;
+        bindTableEvents();
+        state.tableBound = true;
+    }

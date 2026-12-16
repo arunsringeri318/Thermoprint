@@ -364,6 +364,7 @@ html.dark .nav-btn[aria-current="page"] { color: var(--brand); }
 .tile-templates { background: linear-gradient(145deg, #e11d48, #be123c); }
 .tile-printer { background: linear-gradient(145deg, #4f46e5, #4338ca); }
 .tile-history { background: linear-gradient(145deg, #475569, #334155); }
+.tile-table { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
 
 .tips {
     border: 1px solid var(--border);
