@@ -5,7 +5,7 @@
 
 import { readFileSync, statSync } from 'node:fs';
 
-const path = new URL('../thermoprint.html', import.meta.url);
+const path = new URL('../index.html', import.meta.url);
 const html = readFileSync(path, 'utf8');
 const size = statSync(path).size;
 

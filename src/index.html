@@ -367,76 +367,7 @@
         </section>
 
         <!-- ================= TABLE ================= -->
-        <section class="view" id="view-table" aria-labelledby="h-table">
-            <div class="view-head">
-                <div>
-                    <h2 id="h-table" tabindex="-1">Print table</h2>
-                    <p>Create a table with rows and columns, fill cell contents, and print.</p>
-                </div>
-                <div class="head-actions">
-                    <button type="button" class="btn btn-primary" data-cmd="table-print"><svg><use href="#i-printer"/></svg>Print table</button>
-                </div>
-            </div>
-            <div class="split">
-                <div class="stack">
-                    <div class="card">
-                        <div class="card-title">Table setup</div>
-                        <div class="form-grid">
-                            <div class="field">
-                                <label for="table-rows">Rows</label>
-                                <input class="input" id="table-rows" type="number" min="1" max="50" value="3">
-                            </div>
-                            <div class="field">
-                                <label for="table-cols">Columns</label>
-                                <input class="input" id="table-cols" type="number" min="1" max="20" value="3">
-                            </div>
-                            <div class="field">
-                                <label for="table-align">Alignment</label>
-                                <select class="select" id="table-align">
-                                    <option value="left">Left</option>
-                                    <option value="center">Center</option>
-                                    <option value="right">Right</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label for="table-font-size">Font size</label>
-                                <select class="select" id="table-font-size">
-                                    <option value="normal">Normal</option>
-                                    <option value="double-width">Double width</option>
-                                    <option value="double-height">Double height</option>
-                                    <option value="double">Double width + height</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label for="table-feed">Feed lines after</label>
-                                <input class="input" id="table-feed" type="number" min="0" max="10" value="3">
-                            </div>
-                            <div class="field">
-                                <span class="field-label">Cut</span>
-                                <label class="check"><input type="checkbox" id="table-cut" checked> Auto-cut after printing</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Table editor</div>
-                        <div id="table-editor">
-                            <p>Set rows and columns above to start editing.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="stack">
-                    <div class="card">
-                        <div class="card-title">Table preview</div>
-                        <div class="preview-wrap"><div class="paper lines" id="table-paper" aria-live="polite"></div></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Table data (JSON)</div>
-                        <textarea id="table-data-json" class="textarea mono" rows="5" style="width:100%"></textarea>
-                    </div>
-                </div>
-            </div>
-        </section>
-
+<section class="view" id="view-table" aria-labelledby="h-table">            <div class="view-head">                <div>                    <h2 id="h-table" tabindex="-1">Print table</h2>                    <p>Dynamic Table Creator for 3-inch thermal receipt printers (80mm width).</p>                </div>                <div class="head-actions">                    <button type="button" class="btn btn-primary" data-cmd="table-print"><svg><use href="#i-printer"/></svg>Print thermal table</button>                </div>            </div>            <div class="split">                <div class="stack">                    <div class="card">                        <div class="card-title">Table setup</div>                        <div class="form-grid">                            <div class="field">                                <label for="table-rows">Rows</label>                                <input class="input" id="table-rows" type="number" min="1" max="50" value="3">                            </div>                            <div class="field">                                <label for="table-cols">Columns</label>                                <input class="input" id="table-cols" type="number" min="1" max="20" value="3">                            </div>                            <div class="field">                                <label for="table-template">Template</label>                                <select class="select" id="table-template">                                    <option value="basic">Basic Table</option>                                    <option value="invoice">Invoice</option>                                    <option value="schedule">Schedule</option>                                    <option value="checklist">Checklist</option>                                    <option value="meeting">Meeting Notes</option>                                </select>                            </div>                            <div class="field">                                <label for="table-header-align">Header Alignment</label>                                <select class="select" id="table-header-align">                                    <option value="left">Left</option>                                    <option value="center">Center</option>                                    <option value="right">Right</option>                                </select>                            </div>                            <div class="field">                                <label for="table-font-size">Font size</label>                                <select class="select" id="table-font-size">                                    <option value="normal">Normal</option>                                    <option value="double-width">Double width</option>                                    <option value="double-height">Double height</option>                                    <option value="double">Double width + height</option>                                </select>                            </div>                            <div class="field">                                <label for="table-feed">Feed lines after</label>                                <input class="input" id="table-feed" type="number" min="0" max="10" value="3">                            </div>                            <div class="field">                                <span class="field-label">Cut</span>                                <label class="check"><input type="checkbox" id="table-cut" checked> Auto-cut after printing</label>                            </div>                        </div>                    </div>                    <div class="card">                        <div class="card-title">Table editor</div>                        <div id="table-editor">                            <p>Set rows and columns above to start editing.</p>                        </div>                    </div>                </div>                <div class="stack">                    <div class="card">                        <div class="card-title">Table preview</div>                        <div class="preview-wrap"><div class="paper lines" id="table-paper" aria-live="polite"></div></div>                    </div>                    <div class="card">                        <div class="card-title">Table data (JSON)</div>                        <textarea id="table-data-json" class="textarea mono" rows="5" style="width:100%"></textarea>                    </div>                </div>            </div>        </section>
         <!-- ================= IMAGE ================= -->
         <section class="view" id="view-image" aria-labelledby="h-image">
             <div class="view-head">

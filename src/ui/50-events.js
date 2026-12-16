@@ -376,6 +376,8 @@
     function renderTableEditor() {
         const rows = Number($('table-rows')?.value || 3);
         const cols = Number($('table-cols')?.value || 3);
+        const template = $('table-template')?.value || 'basic';
+        const headerAlign = $('table-header-align')?.value || 'left';
         const editor = $('table-editor');
         if (!editor) return;
         editor.innerHTML = '';
@@ -391,7 +393,6 @@
         addRowBtn.style.padding = '4px 8px';
         addRowBtn.innerHTML = '+';
         addRowBtn.addEventListener('click', () => {
-            // Increase rows by 1, max 50
             const newRows = Math.min(rows + 1, 50);
             $('table-rows').value = newRows;
             renderTableEditor();
@@ -403,7 +404,6 @@
         addColBtn.style.padding = '4px 8px';
         addColBtn.innerHTML = '+';
         addColBtn.addEventListener('click', () => {
-            // Increase columns by 1, max 20
             const newCols = Math.min(cols + 1, 20);
             $('table-cols').value = newCols;
             renderTableEditor();
@@ -420,6 +420,8 @@
         // Add header row with column numbers
         const headerTr = document.createElement('tr');
         headerTr.style.height = '25px';
+        // Header alignment class
+        const alignClass = {left: 'text-start', center: 'text-center', right: 'text-end'}[headerAlign] || 'text-start';
         const headerTd = document.createElement('td');
         headerTd.style.border = '1px solid var(--border)';
         headerTd.style.padding = '4px';
@@ -428,8 +430,13 @@
         headerTd.style.color = 'var(--muted)';
         headerTd.style.fontWeight = 'bold';
         headerTd.style.width = '30px';
+        headerTd.style.textAlign = headerAlign;
+        headerTd.className = alignClass;
         headerTd.textContent = '#';
         headerTr.appendChild(headerTd);
+        // Template-specific column headers
+        const templateHeaders = {invoice: ['Item', 'Qty', 'Price', 'Total'], schedule: ['Task', 'Start', 'End', 'Status'], checklist: ['Task', 'Done'], meeting: ['Topic', 'Owner', 'Action']};
+        const tHeader = templateHeaders[template] || ['Col 1', 'Col 2', 'Col 3'];
         for (let c = 0; c < cols; c++) {
             const th = document.createElement('td');
             th.style.border = '1px solid var(--border)';
@@ -438,9 +445,9 @@
             th.style.fontSize = '10px';
             th.style.color = 'var(--muted)';
             th.style.fontWeight = 'bold';
-            th.style.textAlign = 'center';
+            th.style.textAlign = headerAlign;
             th.style.width = '30px';
-            th.textContent = String.fromCharCode(65 + c) || String(c);
+            th.textContent = c < tHeader.length ? tHeader[c] : String.fromCharCode(65 + c) || String(c);
             headerTr.appendChild(th);
         }
         table.appendChild(headerTr);

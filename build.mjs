@@ -39,7 +39,7 @@ const html = template
 
 if (html.includes('<!-- INLINE_')) throw new Error('A placeholder was left behind.');
 
-const output = join(root, 'thermoprint.html');
+const output = join(root, 'index.html');
 writeFileSync(output, html, 'utf8');
 const bytes = statSync(output).size;
 console.log(`Built ${output}`);
